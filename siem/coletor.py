@@ -6,6 +6,7 @@ from banco import ler_posicao, salvar_evento, salvar_posicao
 
 PASTA_LOGS = Path(__file__).resolve().parent.parent / "logs"
 
+# arquivos que são fontes de dados do SIEM
 ARQUIVOS = ["eventos.log", "firewall.log"]
 
 def normalizar(linha):
@@ -17,7 +18,7 @@ def normalizar(linha):
     try:
         ev = json.loads(linha)
     except: json.JSONDecodeError:
-        return None
+    return None
     # a função 'isistance' devolve o valor de um tipo com true ou false
     if not isistance(ev, dict) or "tipo" not in ev or "timestamp" not in ev:
         return None # json normal, sem os campos minimos
@@ -41,12 +42,13 @@ def coletar(con):
     for nome in ARQUIVOS:
         caminho = PASTA_LOGS / nome
         if not caminho.exists():
-            continue
+            continue # arquivo ainda não criado, é chamado no próximo loop
 
     posicao = ler_posicao(con,nome)
     if caminho.stat().st_size < posicao:
-        posicao = 0
+        posicao = 0 #
 
+    # leitura de bytes com exatidão pelo rb 
     with open(caminho, "rb") as arquivo:
         arquivo.seek(posicao)
         while True:
